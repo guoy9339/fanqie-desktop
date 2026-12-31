@@ -1,0 +1,24 @@
+{
+  "manifest_version": 3,
+  "name": "番茄清单 · 切回桌面版",
+  "version": "1.0.0",
+  "description": "只在打开原版番茄清单时，唤醒本机桌面版，防止两边同时计时。",
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAkyXLpYTv6KqHZz6xc4sCLXPJN0JHQg0b50PVyiUAkfMy3JSeo1IcMDR6xXNSfDU4I2w/lgbfdZ5UGdzVE7/k6P0KMygrVK+mbWyxZIMzFlY3A2LVStR/oZvTBGpD9s9Yby8qBFeieEf/Fnkr56awy/dEsC66zfgAMriOzK3qEtxYAYrWccLwBmRXkvq6GupB1n1Sx301BXBGMaBuBDaaPNV2UKZZ7zED4hZdB0Ptb2WF7sXT2gBTDYYNrmjAnr3wQhwjb2x96mSsSG08tw6AYatY1Xz+vOWY6IRNyOcfL3qh/xkopcGlmjzNG4DXyn6nKGx5DEaHoQTq4XWma4lH9wIDAQAB",
+  "permissions": [
+    "nativeMessaging"
+  ],
+  "background": {
+    "service_worker": "bridge.js"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://leo8796.github.io/fanqie/*"
+      ],
+      "js": [
+        "handoff.js"
+      ],
+      "run_at": "document_start"
+    }
+  ]
+}
