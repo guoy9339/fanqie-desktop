@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><title>番茄清单 · 便利贴</title>
+<style>
+*{box-sizing:border-box} [hidden]{display:none!important}
+:root{--paper:#fffcf2;--ink:#332d27;--muted:#796f62;--accent:#b63b2d;--soft:#fae7db;--line:#e9e1d2}
+body{margin:0;background:var(--paper);color:var(--ink);font:14px/1.45 "Segoe UI","Microsoft YaHei UI",sans-serif;user-select:none;display:flex;height:100vh;flex-direction:column;overflow:hidden;border:1px solid #d6cabc}
+body.rest{--paper:#f5fbf4;--accent:#226552;--soft:#dceee3;--line:#dbe7dd}
+button{font:inherit;cursor:pointer;background:none;border:none;color:inherit;padding:0;display:inline-flex;align-items:center;justify-content:center;border-radius:7px;flex:none}
+button:hover{background:#5639000e}button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+button svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round}
+header,.line,.controls,footer,.tools,.group,.cap,.row{display:flex;align-items:center}
+header{height:37px;padding:4px 7px 0 15px;cursor:move;flex:none;gap:4px}
+#stage{display:flex;align-items:center;gap:7px;color:var(--accent);font-weight:600;font-size:12px;flex:1;white-space:nowrap}
+#stage:before{content:"";width:7px;height:7px;display:block;background:currentColor;border-radius:50%;box-shadow:0 0 0 3px var(--soft)}
+header button,.icon{width:27px;height:27px;color:var(--muted)}
+.title{padding:6px 16px 0;cursor:move}
+#project,#title,.txt{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#project{font-size:12px;color:var(--muted);margin-bottom:2px}
+#title{font-weight:650;font-size:17px;line-height:24px}
+.line{margin:2px 13px 7px 15px;gap:6px;justify-content:space-between;cursor:move}
+#time{font-size:clamp(32px,12.8vw,52px);font-family:"Segoe UI",sans-serif;font-weight:600;letter-spacing:-.04em;line-height:1.25;font-variant-numeric:tabular-nums}
+#time.long{font-size:clamp(23px,9vw,39px)}
+.controls{gap:4px}
+#toggle,#finish{background:var(--accent);color:white;height:32px;font-size:13px;min-width:56px;padding:0 12px;border-radius:17px;font-weight:600}
+#toggle:hover,#finish:hover{filter:brightness(1.12)}
+#finish{background:var(--soft);color:var(--accent);min-width:42px;padding:0 7px}
+#track{background:var(--line);height:3px;border-radius:4px;margin:0 16px;flex:none}
+#bar{background:var(--accent);height:100%;border-radius:inherit;transition:width .25s}
+.cap{padding:14px 16px 7px;font-weight:600;font-size:13px;justify-content:space-between}
+#count{font-size:12px;color:var(--muted);font-weight:400;font-variant-numeric:tabular-nums}
+#rows{padding:0 8px;overflow-y:auto;scrollbar-width:thin;scrollbar-color:#ddd1b7 transparent;flex:1;min-height:0}
+.row{gap:7px;border-radius:8px;padding:4px 5px;min-height:36px}
+.row.hot{background:var(--soft);color:var(--accent)}
+.row:hover:not(.hot){background:#84705a0b}
+.row .txt{font-size:14px;flex:1;min-width:0}
+.row.checked .txt{text-decoration:line-through;color:#908576}
+.box{width:20px;height:24px}
+.box i{display:flex;border:1.5px solid #b0a292;border-radius:5px;width:16px;height:16px;align-items:center;justify-content:center}
+.checked .box i{background:#527e65;border-color:#527e65;color:white}
+.checked .box svg{width:13px;stroke-width:2.3}
+.play{width:25px;height:25px;color:var(--accent)}
+.play svg{width:14px;height:14px}
+.empty{color:var(--muted);font-size:13px;padding:20px 0;text-align:center}
+footer{border-top:1px solid var(--line);margin:5px 0 0;padding:8px 24px 9px 15px;gap:6px;font-size:12px;color:var(--muted);height:38px;flex:none}
+#alpha{width:clamp(56px,25vw,120px);height:15px;margin:0;accent-color:var(--accent);cursor:pointer}
+#percent{min-width:34px;font-variant-numeric:tabular-nums}
+#back{margin-left:auto;padding:3px 6px;gap:3px}
+#back svg{width:14px}
+#grip{position:absolute;bottom:0;right:0;cursor:nwse-resize;width:21px;height:21px;background:repeating-linear-gradient(135deg,transparent 0px 3px,#baa996 3px 4px);clip-path:polygon(100% 25%,100% 100%,25% 100%)}
+.small .cap,.small #rows,.small footer,.small #grip{display:none}.small #fold svg{transform:rotate(180deg)}
+.small .title{padding-top:0}.small .line{margin-top:1px;margin-bottom:4px}.small #time{font-size:34px}.small #time.long{font-size:25px}
+.small #track{margin-top:auto;margin-bottom:7px}
+#notice{background:var(--soft);font-size:12px;padding:5px 12px;display:flex;justify-content:space-between;color:var(--accent)}
+.small #notice{display:none}
+@media(max-width:310px){#toggle{min-width:46px;padding:0 8px}#finish{min-width:36px;padding:0 4px} .line{margin-right:6px}.controls{gap:1px}}
+</style><link rel="stylesheet" href="slip.css">
+</head>
+<body>
+<header data-drag><span id="stage">专注</span>
+<button id="main" title="显示主窗口" aria-label="显示主窗口"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 9h18M9 9v11"/></svg></button>
+<button id="fold" title="折叠" aria-label="折叠"><svg viewBox="0 0 24 24"><path d="m6 15 6-6 6 6"/></svg></button>
+<button id="close" title="关闭便利贴，计时继续" aria-label="关闭便利贴"><svg viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
+</header>
+<div class="title" data-drag><div id="project" hidden></div><div id="title">未选择任务</div></div>
+<div class="line" data-drag><div id="time">--:--</div>
+<div class="controls"><button id="toggle">开始</button><button hidden id="finish" title="结束并记录">结束</button><button class="icon" id="reset" title="重置计时" aria-label="重置计时"><svg viewBox="0 0 24 24"><path d="M4 11a8 8 0 1 1 1 6M4 5v6h6"/></svg></button></div></div>
+<div id="track"><div id="bar"></div></div>
+<div id="notice" hidden><span></span><button id="dismiss">知道了</button></div>
+<div class="cap">今日待办<span id="count"></span></div>
+<div id="rows"></div>
+<footer><label for="alpha">不透明度</label><input id="alpha" type="range" min="40" max="100" step="5" value="100"><span id="percent">100%</span>
+<button id="back">主窗口<svg viewBox="0 0 24 24"><path d="M5 19 18 6M6 6h12v12"/></svg></button></footer>
+<div id="grip" title="拖动调整大小"></div>
+<script>
+const $=id=>document.getElementById(id), host=window.chrome.webview, send=o=>host.postMessage(o);
+let previous="", folded=false;
+function action(action,extra={}){send({kind:"action",action,...extra})}
+for(const id of ["toggle","reset","finish","dismiss"])$(id).onclick=()=>action(id);
+for(const id of ["main","back","close","fold"])$(id).onclick=()=>send({kind:id==="back"?"main":id});
+document.addEventListener("mousedown",e=>{
+  if(e.button||e.target.closest("button,input"))return;
+  if(e.target.id==="grip"||e.target.closest("[data-drag]")){
+    e.preventDefault();send({kind:e.target.id==="grip"?"resize":"drag"});
+  }
+});
+$("alpha").oninput=e=>{const n=+e.target.value;$("percent").textContent=n+"%";send({kind:"alpha",value:n})};
+const check='<svg viewBox="0 0 20 20"><path d="m4 10 4 4 8-9"/></svg>';
+const play='<svg viewBox="0 0 20 20"><path d="M5 3 16 10 5 17Z"/></svg>';
+function renderRows(s){
+  const k=JSON.stringify([s.day,s.rows]);if(k===previous)return;previous=k;
+  const rows=$("rows"),pos=rows.scrollTop; rows.replaceChildren();
+  $("count").textContent=s.rows.filter(t=>t.done).length+" / "+s.rows.length;
+  if(!s.rows.length){const p=document.createElement("div");p.className="empty";p.textContent="今天还没有安排任务";rows.append(p)}
+  for(const t of s.rows){
+    const row=document.createElement("div");
+    row.className="row"+(t.done?" checked":t.active?" hot":"");
+    const box=document.createElement("button");box.className="box";box.innerHTML="<i>"+(t.done?check:"")+"</i>";
+    box.setAttribute("role","checkbox");box.setAttribute("aria-checked",String(t.done));box.setAttribute("aria-label",t.title);
+    box.title=t.done?"取消完成":"标记完成";
+    box.onclick=()=>action("done",{id:t.id,day:s.day,wasDone:t.done});
+    const name=document.createElement("span");name.className="txt";name.textContent=t.title;name.title=t.title;
+    row.append(box,name);
+    if(t.can&&!t.done&&!t.active){
+      const go=document.createElement("button");go.className="play";go.innerHTML=play;go.title="专注 · "+t.title;
+      go.setAttribute("aria-label",go.title);go.onclick=()=>action("focus",{id:t.id,day:s.day});row.append(go);
+    }
+    rows.append(row);
+  }
+  rows.scrollTop=pos;
+}
+host.addEventListener("message",({data:s})=>{
+  if(s.kind==="prefs"){
+    folded=s.fold;document.body.classList.toggle("small",folded);
+    $("fold").title=folded?"展开":"折叠";$("fold").setAttribute("aria-label",$("fold").title);
+    $("alpha").value=s.alpha;$("percent").textContent=s.alpha+"%";return;
+  }
+  if(s.kind!=="state")return;
+  document.body.classList.toggle("rest",s.phase!=="专注");
+  $("stage").textContent=s.wait?"正在同步…":s.alarm||((s.up?"自由计时":s.phase)+(s.running?"中":s.label==="继续"?" · 已暂停":""));
+  $("project").hidden=!s.project;
+  for(const id of ["project","title"]){$(id).textContent=s[id];$(id).title=s[id]}
+  $("time").textContent=s.clock;$("time").classList.toggle("long",s.clock.length>6);
+  $("toggle").textContent=s.label;$("bar").style.width=(100*s.progress)+"%";
+  $("finish").hidden=!(s.up&&s.label!=="开始");
+  $("notice").hidden=!s.alarm;$("notice").firstChild.textContent=s.alarm;
+  renderRows(s);
+  for(const b of document.querySelectorAll(".controls button,.row button"))b.disabled=s.wait;
+});
+host.postMessage({kind:"ready"});
+</script></body></html>
