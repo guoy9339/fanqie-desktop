@@ -7,7 +7,7 @@ const root = path.resolve(__dirname,'../build/Dev/应用/web');
 process.chdir(path.resolve(__dirname,'..'));
 fs.mkdirSync('test-results',{recursive:true});
 
-// All three suites start in a new temporary context. No real WebView profile.
+// Each suite starts in a new temporary context. No real WebView profile.
 async function run(browser,name,suite) {
   const ctx=await browser.newContext({viewport:{width:1360,height:820},locale:'zh-CN',
     serviceWorkers:'block',colorScheme:'light'});
@@ -65,7 +65,7 @@ async function run(browser,name,suite) {
 (async()=>{
   const browser=await chromium.launch({channel:'msedge',headless:true,chromiumSandbox:true});
   try {
-    for(const name of ['detail','flows','roundtrip']){
+    for(const name of ['detail','duration','flows','roundtrip']){
       console.log('Testing',name);
       await run(browser,name,require('./'+name+'.cjs'));
     }

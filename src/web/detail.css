@@ -34,6 +34,10 @@ body:has(#drawer.open) #pop{max-height:calc(100dvh - 18px);overflow:auto;overscr
 #drawer #dDateBtn{flex:1;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
 #drawer #dTime{width:87px;flex:none;padding:0 4px}
 #drawer #dNoDate{border:none;padding:0 2px;background:none;color:var(--muted);flex:none;font-size:12px}
+#drawer .dx-duration{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-bottom:14px}
+#drawer .dx-duration>div{display:grid;gap:3px;font-size:12px;color:var(--muted)}
+#drawer .dx-duration b{font:600 19px/1.35 var(--num);font-variant-numeric:tabular-nums;color:var(--ink)}
+#drawer #dRoundTime{color:var(--tomato)}
 #drawer .dx-poms{display:flex;gap:14px}
 #drawer .dx-poms>div{display:grid;flex:1;min-width:0;gap:7px;font-size:12px;color:var(--muted)}
 #drawer .stepper{width:100%;justify-content:space-between;height:36px;overflow:hidden;border-radius:10px;color:white}

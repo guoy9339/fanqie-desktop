@@ -1163,7 +1163,12 @@ body{font-family:"Segoe UI","Microsoft YaHei UI",sans-serif}
     <div class="field"><span><svg class="dx-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h9l9 9-8 8-10-10Z M8 8h.01"/></svg>类别</span><div class="r" id="dCats"></div></div>
     <div class="field"><span><svg class="dx-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10V8a2 2 0 0 1 2-2h14l-3-3m0 6 3-3M20 14v2a2 2 0 0 1-2 2H4l3 3m0-6-3 3"/></svg>重复</span><div class="r"><select id="dRepeat" aria-label="重复"></select></div></div>
     <div class="field"><span><svg class="dx-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 5h14q2 0 2 2v12q0 2-2 2H5q-2 0-2-2V7q0-2 2-2M3 10h18M8 3v4m8-4v4"/></svg>日期</span><div class="r"><button class="mini" id="dDateBtn" data-act="date" aria-label="选择日期，可多选"></button><input type="time" id="dTime" aria-label="时间（可选）"><button class="mini" id="dNoDate">清除</button></div></div>
-    <h3 class="dx-timer"><svg class="dx-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14a8 8 0 1 1-16 0 8 8 0 1 1 16 0M10 2h4m-2 4V2m6 6 2-2m-8 8 3-4"/></svg>专注番茄</h3><div class="dx-poms"><div>已完成<span class="stepper"><button id="dPomMinus" aria-label="番茄数减一">−</button><span><i class="tom"></i><b id="dPoms">0</b></span><button id="dPomPlus" aria-label="番茄数加一">+</button></span></div><div>预估<span class="stepper"><button id="dEstMinus" aria-label="预估减一">−</button><span><b id="dEst">–</b></span><button id="dEstPlus" aria-label="预估加一">+</button></span></div></div><div class="esthint" id="dEstHint" hidden></div><h4><svg class="dx-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11a9 9 0 1 1 2 7M3 5v6h6m3-4v6l3 2"/></svg>专注记录</h4>
+    <h3 class="dx-timer"><svg class="dx-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14a8 8 0 1 1-16 0 8 8 0 1 1 16 0M10 2h4m-2 4V2m6 6 2-2m-8 8 3-4"/></svg>专注番茄</h3>
+    <div class="dx-duration">
+      <div>累计用时<b id="dTotalTime">00:00:00</b></div>
+      <div id="dRound" hidden><span id="dRoundLabel"></span><b id="dRoundTime"></b></div>
+    </div>
+    <div class="dx-poms"><div>已完成<span class="stepper"><button id="dPomMinus" aria-label="番茄数减一">−</button><span><i class="tom"></i><b id="dPoms">0</b></span><button id="dPomPlus" aria-label="番茄数加一">+</button></span></div><div>预估<span class="stepper"><button id="dEstMinus" aria-label="预估减一">−</button><span><b id="dEst">–</b></span><button id="dEstPlus" aria-label="预估加一">+</button></span></div></div><div class="esthint" id="dEstHint" hidden></div><h4><svg class="dx-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11a9 9 0 1 1 2 7M3 5v6h6m3-4v6l3 2"/></svg>专注记录</h4>
       <div class="dlog" id="dLog"></div>
       </div>
       <div class="dr-foot"><button class="primary" id="dFocus">专注这项任务</button></div>
@@ -1452,12 +1457,22 @@ function runFanqie(){
     }
     const pomLog = {};
     if(t.pomLog && typeof t.pomLog==="object") for(const k in t.pomLog){ const n = Math.round(+t.pomLog[k]); if(DAY.test(k) && n>0) pomLog[k] = n; }
+    const poms = Math.max(0, Math.round(+t.poms||0));
+    // Old tasks only have counts. Untracked pomodoros precede the timed sessions.
+    const focusLog = [];
+    let left = poms;
+    if(Array.isArray(t.focusLog)) for(const entry of t.focusLog){
+      if(!Number.isSafeInteger(entry?.poms) || entry.poms<=0 || entry.poms>left ||
+         !Number.isSafeInteger(entry.seconds) || entry.seconds<0) continue;
+      focusLog.push({poms:entry.poms, seconds:entry.seconds});
+      left -= entry.poms;
+    }
     return {
       id:String(t.id||uid()), title:String(t.title ?? t.text ?? "").slice(0,300),
       completed, doneAt, pomLog, project: typeof t.project==="string" && t.project ? t.project : null,
       categories:[...new Set(cats)].sort((a,b)=>CATS.indexOf(a)-CATS.indexOf(b)),
       date, days, doneDays, rolledFrom: typeof t.rolledFrom==="string" && DAY.test(t.rolledFrom) ? t.rolledFrom : null,
-      notes, poms:Math.max(0, Math.round(+t.poms||0)), est:Math.max(0, Math.min(40, Math.round(+t.est||0))),
+      notes, poms, ...(focusLog.length ? {focusLog} : {}), est:Math.max(0, Math.min(40, Math.round(+t.est||0))),
       repeat: normRepeat(t.repeat), spawned: typeof t.spawned==="string" ? t.spawned.slice(0,60) : "",
       rolls: Math.max(0, Math.min(99, Math.round(+t.rolls||0))), from: typeof t.from==="string" ? t.from.slice(0,60) : "",
       order: t.order!=null && Number.isFinite(+t.order) ? +t.order : (i||0)+1
@@ -1671,7 +1686,18 @@ function runFanqie(){
   document.addEventListener("focusout", ()=>{ if(pendingRender) setTimeout(()=>{ const a = document.activeElement; if(!(a && a.matches && a.matches("input,textarea,select"))) remoteRender(); }, 80); });
   const pullRemote = () => { if(mode==="cloud" && !synced) loadCloud(); };
   let cloudPending = false;
-  function settleTimer(){ requestNoteRefresh(); if(T.running && !T.up) T.remaining=Math.max(0,T.endAt-Date.now()); if(T.running && !T.up && T.endAt <= Date.now()){ T.remaining = 0; complete(true, true); } }
+  function settleTimer(){
+    requestNoteRefresh();
+    // Settings load after the timer. Only a started countdown has a fixed duration.
+    if(T.mode==="focus" && !T.up && T.focusMs==null){
+      const started = T.running || (T.endAt && T.remaining<dur("focus"));
+      T.focusMs = started ? dur("focus") : 0;
+    }
+    if(T.running && !T.up){
+      T.remaining = Math.max(0,T.endAt-Date.now());
+      if(!T.remaining) complete(true, true);
+    }
+  }
   function enterApp(){
     if(!cloudPending) settleTimer();
     rollOver();
@@ -3507,6 +3533,38 @@ function runFanqie(){
     editId = null; dr.classList.remove("open"); dr.setAttribute("aria-hidden","true"); $("#scrim").classList.remove("show");
     $$("#main .row.sel").forEach(r=>r.classList.remove("sel"));
   }
+  function taskClock(seconds){
+    return pad(Math.floor(seconds/3600))+":"+pad(Math.floor(seconds/60)%60)+":"+pad(seconds%60);
+  }
+  let recordedSeconds = 0, estimatedPoms = 0;
+  function fillTaskTime(t){
+    recordedSeconds = 0;
+    estimatedPoms = t.poms;
+    for(const entry of t.focusLog || []){
+      if(!entry.seconds) continue;
+      recordedSeconds += entry.seconds;
+      estimatedPoms -= entry.poms;
+    }
+    $("#dTotalTime").title = estimatedPoms ? "含 "+estimatedPoms+" 个无计时记录的番茄，按每个 "+state.settings.focus+" 分钟估算" : "时:分:秒，含本轮专注";
+    renderTaskTime(t);
+  }
+  function renderTaskTime(t){
+    const active = t.id===state.activeId && !t.completed && T.mode==="focus";
+    const ms = active ? focusElapsed() : 0;
+    const live = active && (T.running || ms>0);
+    const seconds = Math.floor(ms/1000);
+    const total = recordedSeconds + estimatedPoms*state.settings.focus*60 + seconds;
+    const setText = (el,value)=>{ if(el.textContent!==value) el.textContent=value; };
+    setText($("#dTotalTime"), (estimatedPoms ? "约 " : "") + taskClock(total));
+    $("#dRound").hidden = !live;
+    if(live){
+      setText($("#dRoundLabel"), T.running ? "本轮专注中" : "本轮已暂停");
+      setText($("#dRoundTime"), taskClock(seconds));
+    }
+    const empty = $("#dLog .none");
+    if(empty) setText(empty, live ? "本轮结束后会显示在这里" : canFocus(t) ? "还没有专注记录" : "还没有记录");
+    setText($("#dFocus"), active && T.running ? "正在专注" : "专注这项任务");
+  }
   function fillEditor(force){
     const t = getTask(editId); if(!t){ closeEditor(); return; }
     const f = document.activeElement;
@@ -3540,7 +3598,7 @@ function runFanqie(){
     lk.forEach(k=>log.append(h("div", {class:"dl"}, h("b", {text: k===todayStr() ? "今天 "+md(k) : dayLabel(k)}), h("span", {class:"pom"}, h("i",{class:"tom"}), t.pomLog[k]+" 个番茄"))));
     const unlogged = t.poms - lk.reduce((n,k)=>n+t.pomLog[k],0);
     if(unlogged>0) log.append(h("div", {class:"dl"}, h("b", {text:"更早"}), h("span", {class:"pom"}, h("i",{class:"tom"}), unlogged+" 个番茄")));
-    if(!t.completed && !lk.length && !unlogged) log.append(h("div", {class:"dl none"}, canFocus(t) ? "还没有专注记录" : "还没有记录"));
+    if(!t.completed && !lk.length && !unlogged) log.append(h("div", {class:"dl none"}));
     const nm = drNotesMode || (t.notes.trim() ? "preview" : "edit");
     [["edit","#dNotesEdit"],["preview","#dNotesPrev"],["split","#dNotesSplit"]].forEach(([k,q])=>$(q).setAttribute("aria-pressed", String(nm===k)));
     $("#dnWrap").classList.toggle("split", nm==="split");
@@ -3549,7 +3607,7 @@ function runFanqie(){
     renderDrNotes(t, nm);
     decoratePreview();
     if(nm!=="preview") autosize($("#dNotes"));
-    $("#dFocus").textContent = t.id===state.activeId && T.running && T.mode==="focus" ? "正在专注" : "专注这项任务";
+    fillTaskTime(t);
   }
   const edit = fn => { const t = getTask(editId); if(!t) return; fn(t); save(); fillEditor(); renderAll(); };
   $("#dClose").addEventListener("click", closeEditor);
@@ -3592,12 +3650,20 @@ function runFanqie(){
   $("#dPomMinus").addEventListener("click", ()=>edit(t=>{
     if(!t.poms) return;
     t.poms--;
+    // The minus button removes one pomodoro, even for a multi-pomodoro free session.
+    const last = t.focusLog?.at(-1);
+    if(last){
+      last.seconds -= Math.round(last.seconds/last.poms);
+      last.poms--;
+      if(!last.poms) t.focusLog.pop();
+      if(!t.focusLog.length) delete t.focusLog;
+    }
     const k = Object.keys(t.pomLog).sort().pop();
     if(k){ t.pomLog[k]--; if(!t.pomLog[k]) delete t.pomLog[k]; }
   }));
   $("#dEstMinus").addEventListener("click", ()=>edit(t=>{ t.est = Math.max(0, (t.est||0)-1); }));
   $("#dEstPlus").addEventListener("click", ()=>edit(t=>{ t.est = Math.min(40, (t.est||0)+1); }));
-  $("#dPomPlus").addEventListener("click", ()=>edit(t=>{ const td = todayStr(); t.poms++; t.pomLog[td] = (t.pomLog[td]||0) + 1; }));
+  $("#dPomPlus").addEventListener("click", ()=>edit(t=>addTaskPoms(t, todayStr(), 1, 0)));
   $("#dProj").addEventListener("change", e=>edit(t=>setProject(t, e.target.value || null)));
   $("#dFocus").addEventListener("click", ()=>{ const id = editId; closeEditor(); focusTask(id); });
   $("#dDelete").addEventListener("click", ()=>deleteTask(editId));
@@ -3610,10 +3676,26 @@ function runFanqie(){
   function isUp(){ return T.mode==="focus" && (T.up===true || (!T.running && !(T.remaining < dur("focus")) && !!state.settings.free)); }
   try{ const t = JSON.parse(localStorage.getItem(LS_TIMER)||"null"); if(t && MODE_NAME[t.mode]) Object.assign(T, t); }catch(e){}
   if(!T.remaining && !T.running) T.remaining = dur(T.mode);
+  function addTaskPoms(t, day, poms, seconds){
+    t.poms += poms;
+    t.pomLog[day] = (t.pomLog[day]||0) + poms;
+    // Zero marks a manual addition so undoing it preserves earlier measured time.
+    if(seconds || t.focusLog){
+      t.focusLog ||= [];
+      t.focusLog.push({poms, seconds});
+    }
+  }
+  function focusElapsed(){
+    if(T.up) return Math.max(0, T.running ? Date.now()-T.startAt : T.elapsed||0);
+    if(!T.running && !T.focusMs) return 0;
+    const full = T.focusMs || dur("focus");
+    const remaining = T.running ? T.endAt-Date.now() : T.remaining;
+    return clamp(full-remaining, 0, full);
+  }
   function saveTimer(){ requestNoteRefresh(); try{ localStorage.setItem(LS_TIMER, JSON.stringify(T)); }catch(e){} }
   function rollDay(){ if(state.cycleDate!==todayStr()){ state.cycleDate = todayStr(); state.cycle = 0; } }
   function setMode(m, autostart){
-    T.mode = m; T.remaining = dur(m); T.running = false; T.up = false; T.elapsed = 0; document.body.dataset.mode = m;
+    T.focusMs = 0; T.mode = m; T.remaining = dur(m); T.running = false; T.up = false; T.elapsed = 0; document.body.dataset.mode = m;
     if(autostart) start(); else { saveTimer(); renderTimer(); }
   }
   function offerNotify(){
@@ -3627,6 +3709,7 @@ function runFanqie(){
   function start(){
     alarmHide(); unlockAudio(); offerNotify();
     if(isUp()){ T.up = true; T.startAt = Date.now() - (T.elapsed||0); T.running = true; saveTimer(); renderTimer(); return; }
+    if(T.mode==="focus" && !T.focusMs) T.focusMs = T.remaining;
     T.endAt = Date.now()+T.remaining; T.running = true; saveTimer(); renderTimer();
   }
   function pause(){
@@ -3634,9 +3717,9 @@ function runFanqie(){
     T.remaining = Math.max(0, T.endAt-Date.now()); T.running = false; saveTimer(); renderTimer();
   }
   function toggle(){ T.running ? pause() : start(); if(editId) fillEditor(); }
-  function reset(){ T.running = false; T.up = false; T.elapsed = 0; T.remaining = dur(T.mode); saveTimer(); renderTimer(); }
+  function reset(){ T.focusMs = 0; T.running = false; T.up = false; T.elapsed = 0; T.remaining = dur(T.mode); saveTimer(); renderTimer(); }
   function finishFree(){
-    const ms = T.running ? Date.now()-T.startAt : (T.elapsed||0), mins = Math.round(ms/60000);
+    const ms = focusElapsed(), mins = Math.round(ms/60000);
     T.running = false;
     if(mins<1){ T.up = false; T.elapsed = 0; saveTimer(); renderTimer(); toast("不到 1 分钟，没有记录"); return; }
     rollDay();
@@ -3644,7 +3727,7 @@ function runFanqie(){
     d.p += poms; d.m += mins; state.cycle++;
     const hr = new Date(Date.now()-ms).getHours(); d.h = d.h || {}; d.h[hr] = (d.h[hr]||0) + poms;
     const t = state.tasks.find(x=>x.id===state.activeId && !x.completed);
-    if(t){ t.poms += poms; t.pomLog[td] = (t.pomLog[td]||0) + poms; const pc = t.categories.find(c=>POMO_CATS.includes(c)); if(pc){ d.c = d.c || {}; d.c[pc] = (d.c[pc]||0) + poms; } }
+    if(t){ addTaskPoms(t, td, poms, Math.floor(ms/1000)); const pc = t.categories.find(c=>POMO_CATS.includes(c)); if(pc){ d.c = d.c || {}; d.c[pc] = (d.c[pc]||0) + poms; } }
     save();
     const brk = clamp(Math.round(mins/5), 3, 30);
     chime(); toast("记录了 "+mins+" 分钟（算 "+poms+" 个番茄）"+(t ? "："+t.title : "")+"，休息 "+brk+" 分钟");
@@ -3657,12 +3740,13 @@ function runFanqie(){
     let msg;
     if(T.mode==="focus"){
       const td = todayStr(), d = state.daily[td] || (state.daily[td] = {p:0, m:0, c:{}});
-      d.p++; d.m += state.settings.focus; state.cycle++;
-      const hr = new Date((T.endAt || Date.now()) - state.settings.focus*30000).getHours();
+      const duration = T.focusMs || dur("focus");
+      d.p++; d.m += duration/60000; state.cycle++;
+      const hr = new Date((T.endAt || Date.now()) - duration/2).getHours();
       d.h = d.h || {}; d.h[hr] = (d.h[hr]||0) + 1;
       const t = state.tasks.find(x=>x.id===state.activeId && !x.completed);
       if(t){
-        t.poms++; t.pomLog[td] = (t.pomLog[td]||0) + 1;
+        addTaskPoms(t, td, 1, Math.round(duration/1000));
         const pc = t.categories.find(c=>POMO_CATS.includes(c));
         if(pc){ d.c = d.c || {}; d.c[pc] = (d.c[pc]||0) + 1; }
       }
@@ -3798,7 +3882,7 @@ function runFanqie(){
   function renderTimer(){
     requestNoteRefresh();
     document.body.dataset.mode = T.mode;
-    const up = isUp(), total = up ? dur("focus") : dur(T.mode);
+    const up = isUp(), total = T.focusMs || dur(T.mode);
     const ms = up ? (T.running ? Date.now()-T.startAt : (T.elapsed||0)) : T.remaining;
     const frac = up ? clamp((ms % total)/total, 0, 1) : (total ? clamp(T.remaining/total,0,1) : 0);
     prog.style.strokeDashoffset = C*(1-frac);
@@ -3808,6 +3892,7 @@ function runFanqie(){
     $("#finish").hidden = !(up && started);
     $$(".modes button").forEach(b=>b.setAttribute("aria-selected", b.dataset.mode===T.mode));
     const t = state.tasks.find(x=>x.id===state.activeId && !x.completed);
+    if(t && t.id===editId) renderTaskTime(t);
     for(const el of [$("#now"), $("#now2")]){
       el.textContent = "";
       el.classList.toggle("named",T.mode==="focus"&&!!t);
@@ -3854,18 +3939,21 @@ function runFanqie(){
   }));
 
   const SET = {focus:"#s-focus", short:"#s-short", long:"#s-long", interval:"#s-interval", goal:"#s-goal"};
-  function syncSettingsInputs(){ for(const k in SET) $(SET[k]).value = state.settings[k]; $("#s-auto").checked = state.settings.auto; $("#s-sound").checked = state.settings.sound; $("#s-free").checked = !!state.settings.free; }
+  function syncSettingsInputs(){
+    if(T.mode==="focus" && !T.running && !T.up && T.focusMs===0) T.remaining = dur("focus");
+    for(const k in SET) $(SET[k]).value = state.settings[k]; $("#s-auto").checked = state.settings.auto; $("#s-sound").checked = state.settings.sound; $("#s-free").checked = !!state.settings.free;
+  }
   syncSettingsInputs();
   for(const k in SET){
     $(SET[k]).addEventListener("change", e=>{
       const el = e.target, v = clamp(Math.round(+el.value)||state.settings[k], +el.min, +el.max); el.value = v;
-      const wasFull = !T.running && T.remaining===dur(T.mode);
+      const wasFull = !T.running && !T.focusMs && T.remaining===dur(T.mode);
       state.settings[k] = v; save();
       if(wasFull) T.remaining = dur(T.mode);
       saveTimer(); renderTimer(); renderStats(); if(k==="goal") renderMain();
     });
   }
-  $("#s-free").addEventListener("change", e=>{ state.settings.free = e.target.checked; save(); if(!T.running && !T.up) T.remaining = dur(T.mode); saveTimer(); renderTimer(); toast(e.target.checked ? "已切到自由计时：点开始后正计时" : "已切回番茄钟"); });
+  $("#s-free").addEventListener("change", e=>{ state.settings.free = e.target.checked; save(); if(!T.running && !T.up){ T.focusMs = 0; T.remaining = dur(T.mode); } saveTimer(); renderTimer(); toast(e.target.checked ? "已切到自由计时：点开始后正计时" : "已切回番茄钟"); });
   $("#s-auto").addEventListener("change", e=>{ state.settings.auto = e.target.checked; save(); });
   try{ $("#s-notify").checked = notifyOn(); }catch(e){}
   $("#s-notify").addEventListener("change", async e=>{ const ok = await setNotify(e.target.checked); e.target.checked = ok && e.target.checked; });
