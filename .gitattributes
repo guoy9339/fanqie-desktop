@@ -16,3 +16,7 @@
 **/web/index.html -text
 **/web/room.css -text
 使用说明.txt -text
+**/web/index.html whitespace=cr-at-eol
+使用说明.txt whitespace=cr-at-eol
+.gitattributes text eol=lf
+*.config text eol=lf

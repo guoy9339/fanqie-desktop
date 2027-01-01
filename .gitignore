@@ -29,3 +29,19 @@ obj/
 node_modules/
 Thumbs.db
 .DS_Store
+
+# Development workspace
+/build/
+/dist/
+/.local/
+/test-results/
+/coverage/
+.env
+*.key
+*.p12
+*.user
+*.tmp
+*.jsonl
+*backup*.json
+*备份*.json
+*导出*.json

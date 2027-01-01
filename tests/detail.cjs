@@ -1,0 +1,44 @@
+module.exports=async(p,go,shot,assert,ctx)=>{
+ const el=s=>p.locator(s), task=()=>p.evaluate(()=>JSON.parse(localStorage.getItem('pomodoro-todo:state')).tasks.find(x=>x.id==='t0'));
+ const count=async n=>assert.equal((await el('#dxLabel').textContent()).replace(/\s/g,''),'子任务'+n);
+ const timer=()=>p.evaluate(()=>JSON.parse(localStorage.getItem('pomodoro-todo:timer')));
+ const open=()=>go('#main .row[data-id=t0] textarea.title');
+ const check=()=>go('#dNotesView input[data-ln]');
+ const theme=k=>p.evaluate(k=>document.documentElement.dataset.theme=k,k);
+ const fit=async(width,height,name)=>{
+   await p.setViewportSize({width,height});await shot(name);
+   const bad=await p.evaluate(()=>[...document.querySelectorAll('#drawer,.dx-settings,.dr-body,.dx-paper,.dr-side,.dr-head,#dTitle,#dNotesView,.dx-poms,.stepper,.field .r,.dx-caption,.dx-list')].filter(n=>n.clientWidth+1<n.scrollWidth).map(n=>[n.className||n.id,n.clientWidth,n.scrollWidth]));
+   console.log(name,'overflow',bad); assert.deepEqual(bad,[]);
+ };
+ await count('0/4');const a=await task(),t=await timer();
+ const first=el('#dNotesView a.dx-jump').first();
+ assert.equal(await el('#dNotesView a.dx-jump').count(),4);
+ assert((await first.getAttribute('href')).includes('/f/4.html#fq1='));
+ assert.equal(await first.getAttribute('target'),'_blank');
+ await check();await count('1/4');
+ assert.equal((await task()).notes,a.notes.replace('- [ ]','- [x]'));assert.deepEqual(await timer(),t);
+ await shot('progress');await theme('dark');await fit(1110,720,'night');await theme('light');
+ await fit(955,595,'compact');await go('#dDateBtn');await shot('date');
+ const box=await el('#pop').boundingBox(); assert(box.y>=0&&box.y+box.height<=595);await p.keyboard.press('Escape');
+ await fit(540,760,'narrow');await fit(1360,820,'normal');
+ await check();await count('0/4');assert.deepEqual(await task(),a);
+ await go('#dNotesSplit');await shot('split');assert.equal(await el('#dNotes').inputValue(),a.notes);
+ const extra='\n\n## 我的记录\n\n- [ ] 先看例子\n  - [x] 看过\n\n```\n- [ ] 代码\n```\n\n|甲|乙|\n|---|---|\n|1|2|';
+ await p.fill('#dNotes',a.notes+extra);await count('1/6');await el('#dNotesView input').nth(4).click();await count('2/6');
+ assert.equal(await el('#dNotes').inputValue(),a.notes+extra.replace('[ ]','[x]'));
+ await go('#dNotesPrev');assert.equal(await el('#dNotesView table').count(),1);
+ await go('#dNotesEdit');await p.fill('#dNotes',a.notes);await go('#dNotesPrev');await count('0/4');
+ await go('#dPomPlus');assert.equal((await task()).poms,1);await go('#dPomMinus');
+ await go('#dEstPlus');assert.equal((await task()).est,4);await go('#dEstMinus');
+ await el('#dRepeat').selectOption('daily');assert.equal((await task()).repeat.f,'daily');await el('#dRepeat').selectOption('');
+ await el('#dCats button').nth(1).click();assert((await task()).categories.includes('工作'));await el('#dCats button').nth(1).click();
+ await go('#dChk');assert((await task()).completed);assert(await el('#dFocus').isHidden());await go('#dChk');
+ await go('#dClose');await go('#main .row[data-id=t2] textarea.title');assert(await el('#dxMeter').isHidden());assert(await el('#dNotes').isVisible());
+ await p.fill('#dNotes','普通笔记\n\n- [ ] 确认时间');await go('#dNotesPrev');await count('0/1');await check();await count('1/1');
+ await p.fill('#dTitle','精读英语文章');await p.keyboard.press('Tab');await p.keyboard.press('Escape');
+ await open();await go('#dFocus');await p.waitForTimeout(300);assert((await timer()).running);
+ await open();assert.equal(await el('#dFocus').innerText(),'正在专注');const before=await timer();
+ await check();await count('1/4');assert.equal((await timer()).endAt,before.endAt);
+ await p.reload();await open();await count('1/4');assert.equal((await timer()).endAt,before.endAt);
+ await go('#dOpenProj');await el('#drawer').waitFor({state:'hidden'});console.log('OK: project, app reload, Markdown, edit, preview, split, normal notes, task title, parent, checklist, clock, categories, date and estimates');
+}
