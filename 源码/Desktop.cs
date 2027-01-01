@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.IO;
 using System.Text;
 using System.Drawing;
@@ -112,6 +112,94 @@ partial class Desktop:Form {
         }catch(Exception ex){App.Error(ex);Close();}};
         FormClosing+=(s,e)=>{closing=true;motion.Stop();clock.Stop();poll.Stop();Save();note.Close();note.Dispose();};
     }
+    static void External(Uri u){
+        if(u!=null&&(u.Scheme=="https"||u.Scheme=="http"||u.Scheme=="mailto"))
+            try{Process.Start(new ProcessStartInfo(u.AbsoluteUri){UseShellExecute=true});}catch{}
+    }
+    bool OpenQuestion(Uri u){
+        if(u.Scheme!="https"||u.Host!="ysyx.oscc.cc"||!u.IsDefaultPort||u.UserInfo!=""||u.Query!=""||
+           !System.Text.RegularExpressions.Regex.IsMatch(u.AbsolutePath,@"^/docs/2607/[fedcb]/[1-9]\.html$"))return false;
+        var m=System.Text.RegularExpressions.Regex.Match(u.Fragment,@"^#fq([1-9][0-9]?)=([^:]{1,1300})(?::~:text=.+)?$");
+        if(!m.Success)return false;
+        string title=Uri.UnescapeDataString(m.Groups[2].Value);
+        if(title.Length>200||title.IndexOfAny(new[]{'\r','\n','\0'})>=0)return false;
+        ShowReading(u,int.Parse(m.Groups[1].Value),title);
+        return true;
+    }
+    async void ShowReading(Uri link,int number,string title){
+        string page=link.GetLeftPart(UriPartial.Path);
+        string phrase=link.Fragment.Contains(":~:text=")?link.Fragment.Substring(link.Fragment.IndexOf(":~:text=")+8):Uri.EscapeDataString(title);
+        Uri full=new Uri(page+"#:~:text="+phrase);
+        var w=new Form{Text=title+"  ·  一生一芯",Icon=Icon,StartPosition=FormStartPosition.CenterScreen,MinimumSize=new Size(px(630),px(400)),BackColor=Color.White};
+        var area=Screen.FromControl(this).WorkingArea;
+        w.Size=new Size(Math.Min(area.Width,px(1140)),Math.Min(area.Height,px(850)));
+        var bar=new Panel{Dock=DockStyle.Top,Height=px(50),BackColor=Color.FromArgb(249,248,245),Padding=new Padding(px(12),px(8),px(12),px(8))};
+        var loc=new Button{Text="定位原题",Dock=DockStyle.Right,Width=px(96),FlatStyle=FlatStyle.Flat,Enabled=false};
+        var open=new Button{Text="浏览器打开",Dock=DockStyle.Right,Width=px(112),FlatStyle=FlatStyle.Flat};
+        var status=new Label{Text="正在加载官方讲义…",Dock=DockStyle.Fill,AutoEllipsis=true,TextAlign=ContentAlignment.MiddleLeft,ForeColor=Color.FromArgb(47,65,72)};
+        foreach(var b in new[]{loc,open}){b.FlatAppearance.BorderSize=0;b.Cursor=Cursors.Hand;b.ForeColor=Color.FromArgb(40,96,126);}
+        bar.Font=new Font("Microsoft YaHei UI",10);bar.Controls.Add(status);bar.Controls.Add(loc);bar.Controls.Add(open);
+        var v=new WebView2{Dock=DockStyle.Fill,AllowExternalDrop=false};
+        w.Controls.Add(v);w.Controls.Add(bar);w.Show(this);
+        open.Click+=(s,e)=>External(full);
+        try{
+            await v.EnsureCoreWebView2Async(env);
+            if(w.IsDisposed)return;
+            var core=v.CoreWebView2;
+            core.Settings.IsWebMessageEnabled=false;
+            core.Settings.AreHostObjectsAllowed=false;
+            core.PermissionRequested+=(s,e)=>{e.State=CoreWebView2PermissionState.Deny;};
+            core.NewWindowRequested+=(s,e)=>{e.Handled=true;Uri target;if(e.IsUserInitiated&&Uri.TryCreate(e.Uri,UriKind.Absolute,out target))External(target);};
+            core.NavigationStarting+=(s,e)=>{
+                Uri target;
+                if(!Uri.TryCreate(e.Uri,UriKind.Absolute,out target)){e.Cancel=true;return;}
+                if(target.GetLeftPart(UriPartial.Path)!=page){e.Cancel=true;if(e.IsUserInitiated)External(target);}
+            };
+            string script=@"(function(n,title){
+               if(location.origin!=='https://ysyx.oscc.cc')return 'wrong';
+               const normalize=s=>s.trim().replace(/\s+/g,' ');
+               const all=Array.from(document.querySelectorAll('.theme-default-content .custom-container.c-yellow'));
+               const name=b=>normalize(b?.querySelector('.custom-container-title h4')?.textContent||'');
+               const matches=all.filter(b=>name(b)===title);
+               const box=name(all[n-1])===title?all[n-1]:matches.length===1?matches[0]:null;
+               if(!box)return 'missing';
+               if(window.__fqStop)window.__fqStop();
+               const events=['wheel','pointerdown','touchstart','keydown'];
+               let timer, start=performance.now();
+               const stop=()=>{clearInterval(timer);events.forEach(e=>removeEventListener(e,stop,true));};
+               window.__fqStop=stop;
+               events.forEach(e=>addEventListener(e,stop,{capture:true,passive:true}));
+               box.style.outline='3px solid #e99e23';box.style.outlineOffset='3px';
+               const move=()=>{
+                 if(performance.now()-start>10000){stop();return;}
+                 if(!box.isConnected){stop();return;}
+                 const y=box.getBoundingClientRect().top;
+                 if(Math.abs(y-105)>3)scrollBy({top:y-105,behavior:'instant'});
+               };
+               move();timer=setInterval(move,200);
+               return 'found';
+            })("+number+","+json.Serialize(title)+")";
+            Func<Task> locate=async ()=>{
+                try{
+                    if(w.IsDisposed||core.Source.Split('#')[0]!=page)return;
+                    var found=await core.ExecuteScriptAsync(script);
+                    if(w.IsDisposed)return;
+                    status.Text=found=="\"found\""?"已定位  ·  "+title:"未匹配到原题，请核对讲义版本或重试";
+                }catch{if(!w.IsDisposed)status.Text="请重试定位或在浏览器中打开";}
+            };
+            loc.Click+=async(s,e)=>{if(loc.Text=="重新加载")core.Navigate(page);else await locate();};
+            core.DOMContentLoaded+=async(s,e)=>{if(!w.IsDisposed){loc.Enabled=true;loc.Text="定位原题";await locate();}};
+            core.NavigationCompleted+=async(s,e)=>{
+                if(w.IsDisposed||e.WebErrorStatus==CoreWebView2WebErrorStatus.OperationCanceled)return;
+                loc.Enabled=true;
+                if(!e.IsSuccess){status.Text="讲义加载失败，请检查网络";loc.Text="重新加载";return;}
+                loc.Text="定位原题";
+                if(!status.Text.StartsWith("已定位"))await locate();
+            };
+            core.Navigate(page);
+        }catch{if(!w.IsDisposed)status.Text="未能加载讲义，可在浏览器中打开";}
+    }
+
     void BringHome(){
         if(WindowState==FormWindowState.Minimized)WindowState=FormWindowState.Normal;
         Show();Activate();BringToFront();SetForegroundWindow(Handle);
@@ -132,7 +220,7 @@ partial class Desktop:Form {
         c.NewWindowRequested+=(s,a)=>{
             a.Handled=true;Uri uri;
             if(a.IsUserInitiated && Uri.TryCreate(a.Uri,UriKind.Absolute,out uri) && (uri.Scheme=="http"||uri.Scheme=="https"||uri.Scheme=="mailto"))
-                try{Process.Start(new ProcessStartInfo(uri.AbsoluteUri){UseShellExecute=true});}catch{}
+                {if(!OpenQuestion(uri))External(uri);}
         };
         c.WebMessageReceived+=(s,a)=>{
             if(a.Source.Split('#')[0]!=target||closing)return;
