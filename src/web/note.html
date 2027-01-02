@@ -121,7 +121,7 @@ host.addEventListener("message",({data:s})=>{
   for(const id of ["project","title"]){$(id).textContent=s[id];$(id).title=s[id]}
   $("time").textContent=s.clock;$("time").classList.toggle("long",s.clock.length>6);
   $("toggle").textContent=s.label;$("bar").style.width=(100*s.progress)+"%";
-  $("finish").hidden=!(s.up&&s.label!=="开始");
+  $("finish").hidden=!s.canFinish;
   $("notice").hidden=!s.alarm;$("notice").firstChild.textContent=s.alarm;
   renderRows(s);
   for(const b of document.querySelectorAll(".controls button,.row button"))b.disabled=s.wait;

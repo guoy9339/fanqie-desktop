@@ -65,7 +65,7 @@ async function run(browser,name,suite) {
 (async()=>{
   const browser=await chromium.launch({channel:'msedge',headless:true,chromiumSandbox:true});
   try {
-    for(const name of ['detail','duration','flows','roundtrip']){
+    for(const name of ['daily','detail','duration','flows','roundtrip']){
       console.log('Testing',name);
       await run(browser,name,require('./'+name+'.cjs'));
     }

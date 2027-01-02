@@ -148,7 +148,7 @@ const prog=$('#prog'),line=el('div','roomProgress','<i></i>'),time=$('#time');
 const clockBox=el('div','clockBox');
 timer.prepend(clockBox);clockBox.append($('#dial'),$('#stats'));
 new ResizeObserver(()=>{
- if(timer.offsetHeight>0&&!body.classList.contains('zen'))timer.style.setProperty('--height',timer.offsetHeight+'px')
+ if(timer.offsetHeight>0&&!body.classList.contains('zen'))app.style.setProperty('--height',timer.offsetHeight+'px')
 }).observe(timer);
 $('.dial-center').insertBefore(line,$('#now'));
 function readClock(){

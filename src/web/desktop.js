@@ -18,9 +18,10 @@
     const t=getTask(state.activeId), active=t&&!t.completed?t:null;
     const up=isUp(), running=T.running, wait=!!cloudPending;
     const ms=Math.max(0,up?(running?Date.now()-T.startAt:T.elapsed||0):(running?T.endAt-Date.now():T.remaining));
-    const data={kind:"state",valid:!!mode,wait,running,up,phase:MODE_NAME[T.mode],
-      day:todayStr(),clock:up?fmtUp(ms):fmt(ms),progress:clamp((up?ms%dur(T.mode):dur(T.mode)-ms)/dur(T.mode),0,1),
-      label:running?"暂停":(up?ms>0:ms<dur(T.mode))?"继续":"开始",
+    const total=T.focusMs||dur(T.mode);
+    const data={kind:"state",valid:!!mode,wait,running,up,canFinish:canFinish(),phase:MODE_NAME[T.mode],
+      day:todayStr(),clock:up?fmtUp(ms):fmt(ms),progress:clamp((up?ms%total:total-ms)/total,0,1),
+      label:running?"暂停":(up?ms>0:ms<total)?"继续":"开始",
       title:active?active.title||"未命名任务":T.mode!=="focus"?"休息一下":running?"自由专注":"未选择任务",
       project:active?getProj(active.project)?.name||"":"",
       rows:mode&&noteShown?todayRows():[],alarm:alarmEl.hidden?"":$("#alarmT").textContent};
@@ -48,7 +49,7 @@
     switch(m.action){
       case "toggle":toggle();break;
       case "reset":alarmHide();reset();break;
-      case "finish":if(isUp()&&(T.running||T.elapsed>0))finishFree();break;
+      case "finish":finishFocus();break;
       case "done":case "focus":{
         const row=todayRows().find(t=>t.id===m.id);
         if(!row||m.day!==todayStr())break;

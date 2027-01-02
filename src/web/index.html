@@ -210,7 +210,9 @@ li.sep{list-style:none;font-size:12px;color:var(--muted);padding:10px 8px 2px 44
 .pill.istoday{border-color:var(--tomato)}
 .pill .row{display:none}
 .pill.over{border-style:solid;border-color:var(--ink);background:var(--hover)}
-.daydrop{margin:0 0 10px}
+.daydrop{display:none;position:absolute;inset-inline:0;bottom:0;z-index:6;padding:8px;background:var(--surface);border-radius:12px;box-shadow:var(--shadow);margin:0}
+.drop-anchor{position:relative}
+.daydrop.show,body.dragging .daydrop{display:flex}
 .daydrop .pill{max-width:96px;min-width:60px;transition:border-color .12s,background .12s}
 .strip .vnav{margin-left:0}
 
@@ -337,7 +339,7 @@ li.sep{list-style:none;font-size:12px;color:var(--muted);padding:10px 8px 2px 44
 @keyframes pulse{50%{opacity:.25}}
 
 /* ---------- multi-day picker ---------- */
-.pop.wide{width:292px}
+.pop.wide{width:292px;max-height:calc(100dvh - 20px);overflow-y:auto}
 .mhead{display:flex;align-items:center;justify-content:space-between;margin-bottom:4px}
 .mhead b{font-size:14px}
 .mnav{border:0;background:none;width:28px;height:28px;border-radius:7px;display:grid;place-items:center;color:var(--muted)}
@@ -812,22 +814,42 @@ body.locked .app,body.locked .demobar{visibility:hidden}
 .scard{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:16px 18px;margin-bottom:14px;min-width:0}
 .scard h3{margin:0 0 12px;font-family:var(--display);font-size:17px;display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
 .scard h3 small{font-family:var(--text);font-size:12px;color:var(--muted);font-weight:400}
-.heatrow{display:flex;gap:28px;align-items:flex-start;flex-wrap:wrap}
-.heatwrap{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;max-width:100%}
-.hside{margin:0;display:grid;grid-template-columns:1fr 1fr;gap:14px 28px;flex:1 1 220px;min-width:0}
+.today-focus{margin-left:auto;border:0;background:none;padding:0 0 0 6px;color:var(--tomato);font-size:13px}
+.today-focus:hover{text-decoration:underline}
+.sbig{display:grid;grid-template-columns:2fr repeat(3,1fr);gap:12px}
+.sbig b{font:600 20px/1.5 var(--text)}
+.scard h3{font:600 16px/1.5 var(--text)}
+.focus-row{display:flex;gap:10px;align-items:center;width:100%;border:0;border-top:1px solid var(--line);padding:10px 0;background:none;color:var(--ink);text-align:left;font-size:14px}
+.focus-row span{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.focus-row b{margin-left:auto;font-weight:600;font-variant-numeric:tabular-nums}
+.focus-row b,.focus-row small{flex:none}
+.breakdown small{color:var(--muted);font-size:12px}
+.focus-row span small{margin-right:8px;color:var(--accent)}
+button.focus-row:hover{color:var(--tomato)}
+.annual .vnav button:disabled,.mini:disabled{opacity:.45;cursor:default}
+.hside{margin:12px 0 0;display:grid;grid-template-columns:1fr 1fr 2fr 1.5fr;gap:10px;border-top:1px solid var(--line);padding-top:12px}
 .hside dt{font-size:12px;color:var(--muted)}
-.hside dd{margin:2px 0 0;font-size:13px;color:var(--muted)}
-.hside dd b{font-family:var(--display);font-size:24px;color:var(--ink);font-weight:600}
-.hdays{display:grid;grid-template-rows:repeat(7,14px);gap:3px;font-size:10px;color:var(--muted);line-height:14px}
-.heat{display:flex;gap:3px}
-.hcol{display:grid;grid-template-rows:repeat(7,14px);gap:3px}
-.heat i,.hleg i{display:block;width:14px;height:14px;border-radius:3px;background:var(--sunk)}
+.hside dd{margin:4px 0 0;font-size:13px;font-weight:600}
+.heat{display:grid;grid-template-columns:14px repeat(var(--weeks),minmax(0,1fr));gap:clamp(1px,.35cqw,4px);align-items:center;color:var(--muted);font-size:11px;line-height:1;padding:2px 0 5px}
+.heat-month{white-space:nowrap;margin-bottom:5px}
+.heat-day,.hleg i{display:block;border:0;padding:0;border-radius:2px;background:var(--sunk)}
+.heat-day{width:100%;aspect-ratio:1;min-width:0}
+.hleg i{width:11px;height:11px}
+.heat-day:disabled{opacity:.4;cursor:default}
+.heat-day[aria-current]{box-shadow:inset 0 0 0 1.5px var(--ink)}
+.heat-day[aria-pressed=true],.heat-day:enabled:hover,.heat-day:focus-visible{outline:1.5px solid var(--ink);outline-offset:0;z-index:1}
+@container (max-width:560px){
+  .hside,.sbig{grid-template-columns:repeat(2,1fr)}
+  .sbig b{font-size:16px}
+  .heat{font-size:9px;line-height:0;row-gap:2px}
+  .heat-month{line-height:1.2}
+  .scard{padding:12px}
+  .seg3 button{padding:0 10px}
+}
 .lv1{background:color-mix(in srgb,var(--tomato) 25%,var(--sunk))!important}
 .lv2{background:color-mix(in srgb,var(--tomato) 50%,var(--sunk))!important}
 .lv3{background:color-mix(in srgb,var(--tomato) 75%,var(--sunk))!important}
 .lv4{background:var(--tomato)!important}
-.heat i.fut{opacity:.35}
-.heat i.now{box-shadow:0 0 0 1.5px var(--ink)}
 .hleg{display:flex;align-items:center;gap:3px;justify-content:flex-end;font-size:11px;color:var(--muted);margin-top:8px}
 .bars{display:flex;flex-direction:column;gap:8px}
 .brow{display:grid;grid-template-columns:minmax(80px,160px) minmax(0,1fr) 36px;gap:10px;align-items:center;font-size:13px}
@@ -1104,6 +1126,7 @@ body{font-family:"Segoe UI","Microsoft YaHei UI",sans-serif}
 
   <main class="main" id="main"></main>
 
+  <div class="day-space"><section id="daySummary" aria-label="今日统计"></section></div>
   <section class="timer" aria-label="番茄钟">
     <button class="dial" id="dial" aria-label="开始或暂停计时">
       <svg viewBox="0 0 300 300" aria-hidden="true">
@@ -1123,7 +1146,7 @@ body{font-family:"Segoe UI","Microsoft YaHei UI",sans-serif}
       </div>
       <div class="now2" id="now2"></div>
       <div class="controls">
-        <button class="ghost" id="reset" aria-label="重置"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg></button>
+        <button class="ghost" id="reset" title="重置计时，放弃本轮用时" aria-label="重置"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg></button>
         <button class="primary" id="toggle">开始</button>
         <button class="ghost txt" id="finish" hidden>结束并记录</button>
         <button class="ghost" id="skip" aria-label="跳到下一段"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4l10 8-10 8V4z"/><path d="M19 5v14"/></svg></button>
@@ -1462,9 +1485,11 @@ function runFanqie(){
     const focusLog = [];
     let left = poms;
     if(Array.isArray(t.focusLog)) for(const entry of t.focusLog){
-      if(!Number.isSafeInteger(entry?.poms) || entry.poms<=0 || entry.poms>left ||
+      if(!Number.isSafeInteger(entry?.poms) || entry.poms<0 || entry.poms>left ||
          !Number.isSafeInteger(entry.seconds) || entry.seconds<0) continue;
-      focusLog.push({poms:entry.poms, seconds:entry.seconds});
+      const day = typeof entry.day==="string" && DAY.test(entry.day) ? entry.day : null;
+      if(!entry.poms && (!day || !entry.seconds)) continue;
+      focusLog.push({poms:entry.poms, seconds:entry.seconds, ...(day ? {day} : {})});
       left -= entry.poms;
     }
     return {
@@ -2333,7 +2358,7 @@ function runFanqie(){
     if(open && t.rolledFrom) meta.append(h("span", {class:"chip late", title:"原定 "+dayLabel(t.rolledFrom)+"，没完成，自动延期到了今天"}, "延期自 "+md(t.rolledFrom)));
     if(t.repeat) meta.append(h("span", {class:"chip rep", title:"重复："+repeatLabel(t.repeat, t)+"，完成后自动安排下一次"}, "↻ "+repeatLabel(t.repeat, t)));
     if(t.poms || t.est) meta.append(h("span", {class:"pom"+(t.est && t.poms>t.est ? " over" : ""), title:"已专注 "+t.poms+" 个番茄"+(t.est ? "，预估 "+t.est+" 个" : "")}, h("i",{class:"tom"}), t.est ? t.poms+"/"+t.est : t.poms));
-    if(isActive) meta.append(h("span", {class:"cur"}, "专注中"));
+    if(isActive) meta.append(h("span", {class:"cur", text:focusStatus()}));
     const showNotes = false;
     if(t.notes.trim()) meta.append(h("span", {class:"hasnote", html:IC.note, title:"有笔记，点开任务查看"}, "笔记"));
     const edits = [];
@@ -2433,16 +2458,16 @@ function runFanqie(){
     const td = todayStr(); if(parseD(td).getDay()>1) return null;
     const start = addDays(weekStartSun(td), -7), days = Array.from({length:7}, (_,i)=>addDays(start, i));
     let poms = 0, mins = 0, best = null;
-    days.forEach(d=>{ const v = state.daily[d]; if(v && v.p){ poms += v.p; mins += v.m || v.p*state.settings.focus; if(!best || v.p>state.daily[best].p) best = d; } });
+    days.forEach(d=>{ const v = state.daily[d]; if(v){ poms += v.p; mins += v.m || v.p*state.settings.focus; if(v.p && (!best || v.p>state.daily[best].p)) best = d; } });
     const done = state.tasks.filter(t=>t.completed && t.doneAt && t.doneAt>=start && t.doneAt<=days[6]);
-    if(!poms && !done.length) return null;
+    if(!mins && !poms && !done.length) return null;
     const byP = {};
     state.tasks.forEach(t=>{ let n = 0; days.forEach(d=>{ n += t.pomLog[d]||0; }); if(!n) return; const pj = getProj(t.project), k = pj ? pj.name : "其他"; byP[k] = (byP[k]||0)+n; });
     return {start, end:days[6], poms, mins, best, done, projects:Object.entries(byP).sort((a,b)=>b[1]-a[1]).slice(0,3)};
   }
   function reviewBlock(){
     const rv = reviewData(); if(!rv || lsGet("pomodoro-todo:review")===rv.start) return null;
-    if(!reviewOpen) return h("button", {class:"wrap-open", dataset:{act:"reviewopen"}}, "上周回顾：完成了 "+rv.done.length+" 件事，专注 "+rv.poms+" 个番茄，点开看看 ›");
+    if(!reviewOpen) return h("button", {class:"wrap-open", dataset:{act:"reviewopen"}}, "上周回顾：完成了 "+rv.done.length+" 件事，专注 "+focusDuration(Math.round(rv.mins*60))+"，点开看看 ›");
     return h("section", {class:"wrap review", "aria-label":"上周回顾"},
       h("div", {class:"wrap-h"}, h("b", {text:"上周回顾　"+md(rv.start)+" – "+md(rv.end)}), h("span", {text:"先看做成了什么，再安排这一周。"})),
       h("div", {class:"rvstats"},
@@ -2454,12 +2479,12 @@ function runFanqie(){
       h("div", {class:"wrap-f"}, h("button", {dataset:{act:"reviewclose"}}, "关闭"), h("button", {class:"primaryish", dataset:{act:"reviewplan"}}, "规划这一周")));
   }
 
-  function dayStrip(day, v){
+  function dayStrip(day){
     const td = todayStr(), days = [];
     for(let i=0;i<=6;i++){ const d = addDays(td, i); if(d!==day) days.push(d); }
     const name = d => d===td ? "今天" : d===addDays(td,1) ? "明天" : wk(d);
     const pills = days.map(d=>h("div", {class:"pill"+(d===td?" istoday":""), dataset:{date:d}, title:"把任务拖到这里，改到"+dayLabel(d)}, h("b",{text:name(d)}), md(d)));
-    const strip = h("div", {class:"strip daydrop", "aria-label":"把任务拖到某一天"}, h("span", {class:"strip-l", text:"拖到："}), pills);
+    const strip = h("div", {class:"strip daydrop", "aria-label":"把任务拖到某一天"}, h("span", {class:"strip-l", text:"改到"}), pills);
     return {strip, pills};
   }
   function viewDay(m, v){
@@ -2472,7 +2497,6 @@ function runFanqie(){
     let sum = open.length ? open.length+" 项待办" : (list.length ? "全部完成" : "");
     if(late) sum += "（含 "+late+" 项逾期）";
     if(done) sum += (sum ? "，" : "")+"已完成 "+done+" 项";
-    if(v==="today" && p) sum += "，专注了 "+p+" 个番茄"+pomBreak(pr);
     const dd = parseD(day), goal = state.settings.goal || 8;
     const lead = !list.length ? (v==="today" ? "今天还空着。写下第一件要做的事。" : "明天还空着，睡前排好它。")
       : !open.length ? "今天的事都做完了。" : "还剩 "+open.length+" 件，先做最重要的那一件。";
@@ -2488,7 +2512,9 @@ function runFanqie(){
           h("div", {class:"bar", role:"progressbar", "aria-valuemin":"0", "aria-valuemax":String(list.length), "aria-valuenow":String(done)}, h("i", {style:"width:"+(list.length ? Math.round(done/list.length*100) : 0)+"%"}))),
         h("div", {class:"goal"}, h("div", {class:"gl"}, h("span", {text:"专注"}), h("b", null, p, h("small", {text:" / "+goal}))),
           h("div", {class:"toms", title: p>=goal ? "今天的专注目标达成了" : "还差 "+(goal-p)+" 个番茄"}, Array.from({length:Math.max(goal,p)}, (_,i)=>h("i", {class: i<p ? (i>=goal ? "over" : "on") : null}))))),
-      h("p", {class:"hsum"}, h("b", {text:nextEv ? (v==="today" ? "" : "明天 ")+nextEv.time+" "+nextEv.kind+"："+evName(nextEv) : lead}), nextEv ? "　"+lead+"　"+sum : "　"+sum));
+      h("div", {class:"hsum"}, h("b", {text:nextEv ? (v==="today" ? "" : "明天 ")+nextEv.time+" "+nextEv.kind+"："+evName(nextEv) : lead}), nextEv ? "　"+lead+"　"+sum : "　"+sum,
+        v==="today" ? h("button", {class:"today-focus", onclick:openTodayStats},
+          "今日专注 ", h("strong", {text:focusDuration(daySeconds(day))}), "　查看明细 ›") : null));
     m.append(hero);
     const ag = agenda(day, v); if(ag) m.append(ag);
     m.append(quickAdd("day:"+day, {date:day}, v==="today" ? "今天要做什么？回车添加" : "明天要做什么？回车添加"));
@@ -2501,15 +2527,16 @@ function runFanqie(){
     }
     if(open.length) m.append(capStrip(day, v, open, p));
     if(v==="today" && open.length && planShown(open)) m.append(planCard(open));
-    const ds2 = open.length ? dayStrip(day, v) : null;
-    if(ds2) m.append(ds2.strip);
+    const ds2 = open.length ? dayStrip(day) : null;
+    if(ds2) m.append(h("div", {class:"drop-anchor"}, ds2.strip));
     if(tlOn()) m.append(timeline(day, list));
     else {
       const ul = rowList(list, {day, sep:true});
       m.append(h("div", {class:"card"}, ul));
       if(window.Sortable){
         sortables.push(new Sortable(ul, sortOpts({group:{name:"dayrows", pull:true, put:false}, handle:".grip", draggable:".row:not(.done)",
-          onEnd:e=>{ if(e.from===e.to){ reorder(ul); save(); setTimeout(renderMain,0); } }})));
+          onStart:()=>ds2?.strip.classList.add("show"),
+          onEnd:e=>{ ds2?.strip.classList.remove("show"); if(e.from===e.to){ reorder(ul); save(); setTimeout(renderMain,0); } }})));
         if(ds2) ds2.pills.forEach(pl=>sortables.push(new Sortable(pl, sortOpts({group:{name:"dayrows", pull:false, put:true}, draggable:".row",
           onAdd:e=>{ const id = e.item.dataset.id; e.item.remove(); moveToDay(id, pl.dataset.date, null, day); }}))));
       }
@@ -3057,47 +3084,149 @@ function runFanqie(){
   }
 
   /* ---------- 统计 ---------- */
-  let statRange = "week";
+  let statRange = "today", statDay = null;
+  const daySeconds = day => Math.round((state.daily[day]?.m || 0)*60);
+  function focusDuration(sec){
+    const h = Math.floor(sec/3600), m = Math.floor(sec/60)%60, s = sec%60;
+    return [h && h+" 小时", m && m+" 分钟", s && s+" 秒"].filter(Boolean).join(" ") || "0 分钟";
+  }
+  function taskDayTime(t, day){
+    const poms = t.pomLog[day]||0;
+    let missing = poms, seconds = 0;
+    // Undated entries can only be attributed unambiguously if all counts belong to this day.
+    for(const e of t.focusLog||[]){
+      if(!e.seconds || (e.day ? e.day!==day : !poms || poms!==t.poms)) continue;
+      seconds += e.seconds;
+      missing -= e.poms;
+    }
+    const estimated = missing>0;
+    if(estimated) seconds += missing*state.settings.focus*60;
+    return {seconds, estimated, text:(estimated ? "约 " : "")+focusDuration(seconds)};
+  }
+  function focusRows(day){
+    const rows = state.tasks.map(t=>({t, ...taskDayTime(t, day)}))
+      .filter(r=>r.seconds || r.t.doneAt===day || r.t.doneDays.includes(day)).sort((a,b)=>b.seconds-a.seconds);
+    const extra = daySeconds(day)-rows.reduce((n,r)=>n+r.seconds,0);
+    const estimated = rows.some(r=>r.estimated);
+    if(extra>0 && !estimated) rows.push({seconds:extra,text:focusDuration(extra)});
+    return rows;
+  }
+  function openTodayStats(){
+    statRange="today"; statDay=null; setView("stats");
+  }
+  function renderDaySummary(){
+    const day = todayStr(), rows = focusRows(day).filter(r=>r.seconds);
+    const total = daySeconds(day), done = state.tasks.filter(t=>t.doneAt===day).length;
+    const colors = ["var(--tomato)","var(--c1)","var(--leaf)","var(--c3)","var(--muted)"];
+    const card = $("#daySummary");
+    const title = h("div", {class:"day-head"}, h("b", {text:"今日统计"}),
+      h("button", {onclick:openTodayStats}, "查看明细 ›"));
+    const totals = h("div", {class:"day-total"}, h("strong", {text:focusDuration(total)}),
+      h("span", {text:(state.daily[day]?.p||0)+" 个番茄 · 完成 "+done+" 项"}));
+    const bar = h("div", {class:"day-mix", "aria-hidden":"true"});
+    const items = h("div", {class:"day-tasks"});
+    rows.forEach(({t,seconds,text},i)=>{
+      const color = colors[Math.min(i,4)];
+      bar.append(h("i", {style:"background:"+color+";flex:"+seconds}));
+      const name = t ? t.title||"未命名任务" : "未关联任务";
+      items.append(h(t ? "button" : "div", {class:"day-task", style:"--dot:"+color, title:name+" · "+text,
+        onclick:t ? ()=>openEditor(t.id) : null}, h("span",{text:name}), h("b",{text})));
+    });
+    if(!rows.length) items.append(h("p", {text:"结束一次专注后，这里会按任务列出用时。"}));
+    card.replaceChildren(title, totals, bar, items);
+  }
+  function focusBreakdown(day, label){
+    const rows = focusRows(day);
+    const body = h("section", {class:"scard breakdown"},
+      h("h3", null, label+"明细", h("small", {text:"按任务 · 已结束的专注"})));
+    for(const {t,seconds,text} of rows){
+      if(!t){ body.append(h("div", {class:"focus-row"}, "未关联任务", h("b", {text}))); continue; }
+      const project = getProj(t.project);
+      body.append(h("button", {class:"focus-row", dataset:{act:"open", id:t.id}},
+        h("span", null, project ? h("small", {text:project.name}) : null, t.title || "未命名任务"),
+        t.doneAt===day || t.doneDays.includes(day) ? h("small", {text:"已完成"}) : null,
+        h("b", {text:seconds ? text : "—"})));
+    }
+    if(rows.some(r=>r.estimated)) body.append(h("small", {text:"带「约」的任务含旧记录或补记，按当前番茄时长估算。总时长以计时记录为准。"}));
+    if(!rows.length) body.append(h("p", {class:"sempty", text:"这一天还没有已结束的专注或已完成的任务。"}));
+    return body;
+  }
+  function showStatDay(day){
+    statDay = day===todayStr() ? null : day;
+    statRange = statDay ? "day" : "today";
+    renderMain();
+  }
+  function focusYear(td, selected){
+    const year = Number(selected.slice(0,4)), first = year+"-01-01", start = weekStartSun(first);
+    const last = year+"-12-31", end = last<td ? last : td;
+    const weeks = Math.floor(Math.round((parseD(last)-parseD(start))/864e5)/7)+1;
+    const calendar = h("div", {class:"heat", style:"--weeks:"+weeks, role:"group", "aria-label":year+" 年每日专注时长"});
+    const place = (col,row)=>"grid-column:"+col+";grid-row:"+row;
+    for(let i=0;i<7;i+=2) calendar.append(h("span", {style:place(1,i+2), text:WK[i]}));
+    let count = 0, total = 0, longest = 0, run = 0, best = null, elapsed = 0;
+    const daily = [];
+    for(let i=0;i<weeks*7;i++){
+      const day = addDays(start,i);
+      if(day<first || day>last) continue;
+      const col = 2+Math.floor(i/7), seconds = daySeconds(day);
+      if(day.endsWith("-01")) calendar.append(h("span", {class:"heat-month", style:place(col,1), text:+day.slice(5,7)+"月"}));
+      daily.push({day, col, row:i%7+2, seconds});
+      if(day>end) continue;
+      elapsed++;
+      if(!seconds){ run=0; continue; }
+      count++; total+=seconds; longest=Math.max(longest,++run);
+      if(!best || seconds>daySeconds(best)) best=day;
+    }
+    const peak = best ? daySeconds(best) : 1;
+    for(const {day,col,row,seconds} of daily){
+      const future = day>td, level = future ? 0 : Math.min(4,Math.ceil(seconds/peak*4));
+      const title = day+" "+wk(day)+(future ? "" : " · "+focusDuration(seconds)+" · "+(state.daily[day]?.p||0)+" 个番茄");
+      calendar.append(h("button", {class:"heat-day lv"+level, style:place(col,row), title, "aria-label":title,
+        "aria-current":day===td ? "date" : null, "aria-pressed":String(day===selected), disabled:future,
+        dataset:{day}, tabindex:day===selected ? 0 : -1, onclick:()=>showStatDay(day)}));
+    }
+    calendar.addEventListener("keydown", e=>{
+      const step = {ArrowUp:-1,ArrowDown:1,ArrowLeft:-7,ArrowRight:7}[e.key];
+      if(!step || !e.target.dataset.day) return;
+      e.preventDefault();
+      const next = addDays(e.target.dataset.day,step);
+      calendar.querySelector('[data-day="'+next+'"]:enabled')?.focus();
+    });
+    const metric = (name,value)=>h("div", null, h("dt",{text:name}), h("dd",{text:value}));
+    return h("section", {class:"scard annual"},
+      h("h3", null, year+" 年专注日历", h("small", {text:"点日期查看当天明细"}),
+        h("div", {class:"vnav"},
+          h("button", {html:IC.left, "aria-label":"上一年", disabled:year<=1000, onclick:()=>showStatDay((year-1)+"-12-31")}),
+          h("button", {text:"今天", onclick:()=>showStatDay(td)}),
+          h("button", {html:IC.right, "aria-label":"下一年", disabled:year===+td.slice(0,4), onclick:()=>showStatDay(year+1===+td.slice(0,4) ? td : (year+1)+"-12-31")}))),
+      calendar,
+      h("div", {class:"hleg"}, "少", [0,1,2,3,4].map(i=>h("i", {class:"lv"+i})), "多"),
+      h("dl", {class:"hside"}, metric("专注天数", count+" / "+elapsed+" 天"), metric("最长连续", longest+" 天"),
+        metric("最多的一天", best ? md(best)+" · "+focusDuration(daySeconds(best)) : "—"),
+        metric("专注日平均", focusDuration(count ? Math.round(total/count) : 0))));
+  }
   function viewStats(m){
-    const td = todayStr();
-    const from = statRange==="week" ? weekStartSun(td) : statRange==="month" ? td.slice(0,8)+"01" : "0000-00-00";
-    const inR = d => d>=from && d<=td;
+    const td = todayStr(), end = statDay||td;
+    const scopes = {today:"今天", week:"本周", month:"本月", all:"全部"};
+    const one = statRange==="today" || statRange==="day";
+    const from = one ? end : statRange==="week" ? weekStartSun(td) : statRange==="month" ? td.slice(0,8)+"01" : "0000-00-00";
+    const inR = d => d>=from && d<=end;
     const days = Object.keys(state.daily).filter(inR);
-    const poms = days.reduce((n,d)=>n+(state.daily[d].p||0), 0), mins = days.reduce((n,d)=>n+(state.daily[d].m||0), 0);
+    const poms = days.reduce((n,d)=>n+(state.daily[d].p||0), 0), seconds = days.reduce((n,d)=>n+daySeconds(d), 0);
     const done = state.tasks.filter(t=>t.completed && t.doneAt && inR(t.doneAt));
-    let streak = 0; { let d = (state.daily[td]||{}).p ? td : addDays(td,-1); while((state.daily[d]||{}).p){ streak++; d = addDays(d,-1); } }
-    const label = {week:"本周", month:"本月", all:"全部"}[statRange];
-    m.append(header("统计", label, "专注和完成情况，帮你看清时间花在了哪里",
-      h("div", {class:"vnav seg3"}, ["week","month","all"].map(k=>h("button", {dataset:{act:"srange", r:k}, "aria-pressed":String(statRange===k)}, {week:"本周", month:"本月", all:"全部"}[k])))));
+    let streak = 0;
+    let d = end===td && !daySeconds(td) ? addDays(td,-1) : end;
+    while(daySeconds(d)){ streak++; d = addDays(d,-1); }
+    const label = scopes[statRange] || dayLabel(end);
+    m.append(header("统计", one ? end+" "+wk(end) : label, null,
+      h("div", {class:"vnav seg3"}, Object.entries(scopes).map(([k,name])=>h("button", {dataset:{act:"srange", r:k}, "aria-pressed":String(statRange===k)}, name)))));
     m.append(h("div", {class:"pstats sbig"},
+      h("div", null, h("b", {text:focusDuration(seconds)}), "专注时长"),
       h("div", null, h("b", {text:poms}), "个番茄"),
-      h("div", null, h("b", {text:(mins/60).toFixed(mins>=600 ? 0 : 1)}), "小时专注"),
       h("div", null, h("b", {text:done.length}), "件任务完成"),
       h("div", null, h("b", {text:streak}), "天连续专注")));
-
-    // heatmap: last 20 weeks
-    const W = 26, start = addDays(weekStartSun(td), -7*(W-1)), maxP = Math.max(4, ...Object.values(state.daily).map(v=>v.p||0));
-    const hm = h("div", {class:"heat", role:"img", "aria-label":"最近 20 周每天的番茄数"});
-    for(let w=0; w<W; w++){
-      const col = h("div", {class:"hcol"});
-      for(let i=0;i<7;i++){ const d = addDays(start, w*7+i), p = (state.daily[d]||{}).p||0, lv = p ? Math.min(4, Math.ceil(p/maxP*4)) : 0;
-        col.append(h("i", {class:"lv"+lv+(d>td ? " fut" : "")+(d===td ? " now" : ""), title: dayLabel(d)+"："+p+" 个番茄"})); }
-      hm.append(col);
-    }
-    const hs = Object.keys(state.daily).filter(d=>d>=start && d<=td && state.daily[d].p);
-    const bestD = hs.reduce((a,d)=>!a || state.daily[d].p>state.daily[a].p ? d : a, null);
-    let longest = 0; { let run = 0; for(let i=0;i<W*7;i++){ const d = addDays(start,i); if(d>td) break; if((state.daily[d]||{}).p){ run++; longest = Math.max(longest, run); } else run = 0; } }
-    const heatSum = hs.reduce((n,d)=>n+state.daily[d].p, 0);
-    m.append(h("section", {class:"scard"}, h("h3", null, "最近半年", h("small", {text:"每格一天，颜色越深专注越多"})),
-      h("div", {class:"heatrow"},
-        h("div", {class:"heatwrap"}, h("div", {class:"hdays"}, ["日","","二","","四","","六"].map(x=>h("span",{text:x}))), hm),
-        h("dl", {class:"hside"},
-          h("div", null, h("dt", {text:"专注的天数"}), h("dd", null, h("b", {text:hs.length}), " / "+Math.round((parseD(td)-parseD(start))/864e5+1))),
-          h("div", null, h("dt", {text:"最长连续"}), h("dd", null, h("b", {text:longest}), " 天")),
-          h("div", null, h("dt", {text:"最多的一天"}), h("dd", null, bestD ? [h("b", {text:state.daily[bestD].p}), " 个 · "+md(bestD)] : "–")),
-          h("div", null, h("dt", {text:"专注日平均"}), h("dd", null, h("b", {text: hs.length ? (heatSum/hs.length).toFixed(1) : 0}), " 个")))),
-      h("div", {class:"hleg"}, "少", [0,1,2,3,4].map(i=>h("i", {class:"lv"+i})), "多")));
-    setTimeout(()=>{ const w = m.querySelector(".heatwrap"); if(w) w.scrollLeft = w.scrollWidth; }, 0);
+    if(one) m.append(focusBreakdown(end,label));
+    m.append(focusYear(td,end));
 
     // by project
     const byP = {};
@@ -3136,6 +3265,7 @@ function runFanqie(){
     rendering = true;
     sortables.forEach(s=>{ try{ s.destroy(); }catch(e){} }); sortables = [];
     const m = $("#main"), v = state.ui.view;
+    renderDaySummary();
     $(".app").classList.toggle("wide", v==="week" || v==="month" || v==="plan");
     m.textContent = "";
     ({today:viewDay, tomorrow:viewDay, plan:viewPlan, week:viewWeek, month:viewMonth, inbox:viewInbox, projects:viewProjects, stats:viewStats})[v](m, v);
@@ -3187,7 +3317,7 @@ function runFanqie(){
       else if(act==="back"){ curProj = null; projTab = "tasks"; curNote = null; renderMain(); }
       else if(act==="demo"){ demo ? exitDemo() : enterDemo(); }
       else if(act==="icspick"){ $("#icsFile").value = ""; $("#icsFile").click(); }
-      else if(act==="srange"){ statRange = a.dataset.r; renderMain(); }
+      else if(act==="srange"){ statRange = a.dataset.r; statDay = null; renderMain(); }
       else if(act==="wrapopen"){ wrapOpen = true; renderMain(); }
       else if(act==="wrapclose"){ wrapOpen = false; try{ localStorage.setItem("pomodoro-todo:wrap", todayStr()); }catch(e){} renderMain(); }
       else if(act==="wrap" || act==="wrapall"){
@@ -3357,9 +3487,10 @@ function runFanqie(){
 
   /* ---------- popover: category / date ---------- */
   const pop = $("#pop");
-  let popKind = null, popId = null, popDirty = false, popMonth = null, popPinned = false;
+  let popKind = null, popId = null, popDirty = false, popMonth = null, popPinned = false, popMulti = false;
   function openPop(kind, id, anchor){
     if(popKind===kind && popId===id && !pop.hidden){ closePop(); return; }
+    popMulti = kind==="ddate" || (kind==="date" && daysOf(getTask(id)).length>1);
     if(kind==="evt"){ popKind = kind; popId = id; fillPop(); pop.hidden = false; placePop(anchor); popPinned = true; return; }
     popKind = kind; popId = id; fillPop(); pop.hidden = false; placePop(anchor);
   }
@@ -3380,7 +3511,7 @@ function runFanqie(){
     if(!a){ closePop(); return; }
     const r = a.getBoundingClientRect(), w = pop.offsetWidth, vw = document.documentElement.clientWidth;
     pop.style.left = Math.max(8, Math.min(r.left, vw-w-8)) + window.scrollX + "px";
-    const top = editId && popKind==="date" ? Math.max(8, Math.min(r.bottom+6, innerHeight-pop.offsetHeight-10)) : r.bottom+6;
+    const top = Math.max(8, Math.min(r.bottom+6, innerHeight-pop.offsetHeight-10));
     pop.style.top = top + window.scrollY + "px";
   }
   /* ---------- exam → spaced review plan ---------- */
@@ -3477,26 +3608,34 @@ function runFanqie(){
       const count = Math.round((parseD(endD)-parseD(start))/86400000)+1;
       const sel = new Set(c.days);
       const shift = n => { popMonth = ds(new Date(yy, mm-1+n, 1)).slice(0,7); fillPop(); };
-      const grid = h("div", {class:"mcal", role:"group", "aria-label":"选择日期，可多选"});
+      const pick = a => { set(a, a.length ? cur().time : ""); closePop(); };
+      const grid = h("div", {class:"mcal", role:"group", "aria-label":popMulti ? "选择日期，可多选" : "改到指定日期"});
       "日一二三四五六".split("").forEach(w=>grid.append(h("span", {class:"mw", text:w})));
       for(let i=0;i<count;i++){
         const day = addDays(start,i), dd = parseD(day);
         grid.append(h("button", {class:"md"+(sel.has(day)?" on":"")+(day===td?" td":"")+(dd.getMonth()!==mm-1?" out":""), "aria-pressed":String(sel.has(day)), "aria-label":dayLabel(day),
-          onclick:()=>{ const now = cur(); const a = now.days.includes(day) ? now.days.filter(x=>x!==day) : [...now.days, day]; set(a, a.length ? now.time : ""); fillPop(); }}, dd.getDate()));
+          onclick:()=>{
+            if(!popMulti){ pick([day]); return; }
+            const now = cur(), a = now.days.includes(day) ? now.days.filter(x=>x!==day) : [...now.days, day];
+            set(a, a.length ? now.time : ""); fillPop();
+          }}, dd.getDate()));
       }
       const ti = h("input", {type:"time", value:c.time, "aria-label":"时间（可选）"});
       ti.addEventListener("change", ()=>{ const now = cur(); set(now.days.length ? now.days : [td], ti.value); fillPop(); });
-      const pick = a => { set(a, a.length ? cur().time : ""); closePop(); };
       pop.append(
+        !d ? h("div", {class:"drow"}, h("span", {class:"mlab", text:"改到"}),
+          ...[td,addDays(td,1),addDays(td,2)].map((day,i)=>h("button", {class:"mini", disabled:c.days.length===1 && sel.has(day), onclick:()=>pick([day])}, ["今天","明天","后天"][i]))) : null,
         h("div", {class:"mhead"}, h("button", {class:"mnav", html:IC.left, "aria-label":"上个月", onclick:()=>shift(-1)}), h("b", {text:yy+"年"+mm+"月"}), h("button", {class:"mnav", html:IC.right, "aria-label":"下个月", onclick:()=>shift(1)})),
         grid,
-        h("p", {class:"msum"+(c.days.length ? "" : " none"), text: c.days.length ? "已选："+daysLabel(c.days.slice().sort()) : "点日期选择，可以多选好几天"}),
+        h("p", {class:"msum"+(c.days.length ? "" : " none"), text: (c.days.length ? "已选："+daysLabel(c.days.slice().sort()) : "未选日期")+(popMulti ? " · 可多选" : " · 点日期改期")}),
         h("div", {class:"drow"}, h("span", {class:"mlab", text:"时间"}), ti, c.time ? h("button", {class:"mini", onclick:()=>{ set(cur().days, ""); fillPop(); }}, "去掉") : null),
         h("div", {class:"drow"},
-          h("button", {class:"mini", onclick:()=>pick([td])}, "今天"),
-          h("button", {class:"mini", onclick:()=>pick([addDays(td,1)])}, "明天"),
+          d ? h("button", {class:"mini", onclick:()=>pick([td])}, "今天") : null,
+          d ? h("button", {class:"mini", onclick:()=>pick([addDays(td,1)])}, "明天") : null,
+          !d ? h("button", {class:"mini", "aria-pressed":String(popMulti), onclick:()=>{ popMulti=!popMulti; fillPop(); }}, popMulti ? "改为单选" : "多选日期") : null,
           c.days.length ? h("button", {class:"mini", onclick:()=>pick([])}, "不定日期") : null,
           h("button", {class:"mini", style:"margin-left:auto;color:var(--ink);font-weight:700", onclick:()=>closePop()}, "完成")));
+      if(!pop.hidden) placePop();
     }
   }
   document.addEventListener("mousedown", e=>{
@@ -3594,9 +3733,10 @@ function runFanqie(){
     $("#dOpenProj").hidden = !getProj(t.project);
     const log = $("#dLog"); log.textContent = "";
     if(t.completed) log.append(h("div", {class:"dl fin"}, "✓ 完成于 "+(t.doneAt ? (t.doneAt===todayStr() ? "今天" : dayLabel(t.doneAt)) : "（日期未记录）")));
-    const lk = Object.keys(t.pomLog).sort().reverse();
-    lk.forEach(k=>log.append(h("div", {class:"dl"}, h("b", {text: k===todayStr() ? "今天 "+md(k) : dayLabel(k)}), h("span", {class:"pom"}, h("i",{class:"tom"}), t.pomLog[k]+" 个番茄"))));
-    const unlogged = t.poms - lk.reduce((n,k)=>n+t.pomLog[k],0);
+    const lk = [...new Set([...Object.keys(t.pomLog), ...(t.focusLog||[]).map(e=>e.day).filter(Boolean)])].sort().reverse();
+    lk.forEach(k=>log.append(h("div", {class:"dl"}, h("b", {text: k===todayStr() ? "今天 "+md(k) : dayLabel(k)}),
+      h("span", {class:"pom"}, taskDayTime(t,k).text, t.pomLog[k] ? " · "+t.pomLog[k]+" 个番茄" : ""))));
+    const unlogged = t.poms - lk.reduce((n,k)=>n+(t.pomLog[k]||0),0);
     if(unlogged>0) log.append(h("div", {class:"dl"}, h("b", {text:"更早"}), h("span", {class:"pom"}, h("i",{class:"tom"}), unlogged+" 个番茄")));
     if(!t.completed && !lk.length && !unlogged) log.append(h("div", {class:"dl none"}));
     const nm = drNotesMode || (t.notes.trim() ? "preview" : "edit");
@@ -3651,11 +3791,12 @@ function runFanqie(){
     if(!t.poms) return;
     t.poms--;
     // The minus button removes one pomodoro, even for a multi-pomodoro free session.
-    const last = t.focusLog?.at(-1);
+    const index = t.focusLog?.findLastIndex(e=>e.poms>0) ?? -1;
+    const last = t.focusLog?.[index];
     if(last){
       last.seconds -= Math.round(last.seconds/last.poms);
       last.poms--;
-      if(!last.poms) t.focusLog.pop();
+      if(!last.poms) t.focusLog.splice(index,1);
       if(!t.focusLog.length) delete t.focusLog;
     }
     const k = Object.keys(t.pomLog).sort().pop();
@@ -3678,11 +3819,11 @@ function runFanqie(){
   if(!T.remaining && !T.running) T.remaining = dur(T.mode);
   function addTaskPoms(t, day, poms, seconds){
     t.poms += poms;
-    t.pomLog[day] = (t.pomLog[day]||0) + poms;
+    if(poms) t.pomLog[day] = (t.pomLog[day]||0) + poms;
     // Zero marks a manual addition so undoing it preserves earlier measured time.
     if(seconds || t.focusLog){
       t.focusLog ||= [];
-      t.focusLog.push({poms, seconds});
+      t.focusLog.push({day, poms, seconds});
     }
   }
   function focusElapsed(){
@@ -3718,17 +3859,40 @@ function runFanqie(){
   }
   function toggle(){ T.running ? pause() : start(); if(editId) fillEditor(); }
   function reset(){ T.focusMs = 0; T.running = false; T.up = false; T.elapsed = 0; T.remaining = dur(T.mode); saveTimer(); renderTimer(); }
+  function canFinish(){
+    return T.mode==="focus" && !!(T.running || T.focusMs || (T.up && T.elapsed));
+  }
+  function finishFocus(){
+    if(!canFinish() || cloudPending) return;
+    if(T.up){ finishFree(); return; }
+    const ms = focusElapsed();
+    if(ms>=T.focusMs){ complete(false); return; }
+    const seconds = Math.floor(ms/1000);
+    if(seconds) recordFocus(seconds, 0);
+    reset(); renderAll();
+    toast(seconds ? "已记录 "+focusDuration(seconds)+"，未计入完整番茄" : "本轮不足 1 秒，已结束");
+  }
+  function recordFocus(seconds, poms, hour){
+    rollDay();
+    const td = todayStr(), d = state.daily[td] ||= {p:0, m:0, c:{}};
+    d.m = (Math.round(d.m*60) + seconds)/60;
+    const t = state.tasks.find(x=>x.id===state.activeId && !x.completed);
+    if(t) addTaskPoms(t, td, poms, seconds);
+    if(poms){
+      d.p += poms; state.cycle++;
+      d.h ||= {}; d.h[hour] = (d.h[hour]||0) + poms;
+      const pc = t?.categories.find(c=>POMO_CATS.includes(c));
+      if(pc){ d.c ||= {}; d.c[pc] = (d.c[pc]||0) + poms; }
+    }
+    save();
+    return t;
+  }
   function finishFree(){
     const ms = focusElapsed(), mins = Math.round(ms/60000);
     T.running = false;
     if(mins<1){ T.up = false; T.elapsed = 0; saveTimer(); renderTimer(); toast("不到 1 分钟，没有记录"); return; }
-    rollDay();
-    const fm = state.settings.focus, poms = Math.max(1, Math.round(mins/fm)), td = todayStr(), d = state.daily[td] || (state.daily[td] = {p:0, m:0, c:{}});
-    d.p += poms; d.m += mins; state.cycle++;
-    const hr = new Date(Date.now()-ms).getHours(); d.h = d.h || {}; d.h[hr] = (d.h[hr]||0) + poms;
-    const t = state.tasks.find(x=>x.id===state.activeId && !x.completed);
-    if(t){ addTaskPoms(t, td, poms, Math.floor(ms/1000)); const pc = t.categories.find(c=>POMO_CATS.includes(c)); if(pc){ d.c = d.c || {}; d.c[pc] = (d.c[pc]||0) + poms; } }
-    save();
+    const poms = Math.max(1, Math.round(mins/state.settings.focus));
+    const t = recordFocus(Math.floor(ms/1000), poms, new Date(Date.now()-ms).getHours());
     const brk = clamp(Math.round(mins/5), 3, 30);
     chime(); toast("记录了 "+mins+" 分钟（算 "+poms+" 个番茄）"+(t ? "："+t.title : "")+"，休息 "+brk+" 分钟");
     notify("专注结束", "记录了 "+mins+" 分钟，休息 "+brk+" 分钟", "pomo", true);
@@ -3739,18 +3903,9 @@ function runFanqie(){
     rollDay();
     let msg;
     if(T.mode==="focus"){
-      const td = todayStr(), d = state.daily[td] || (state.daily[td] = {p:0, m:0, c:{}});
       const duration = T.focusMs || dur("focus");
-      d.p++; d.m += duration/60000; state.cycle++;
       const hr = new Date((T.endAt || Date.now()) - duration/2).getHours();
-      d.h = d.h || {}; d.h[hr] = (d.h[hr]||0) + 1;
-      const t = state.tasks.find(x=>x.id===state.activeId && !x.completed);
-      if(t){
-        addTaskPoms(t, td, 1, Math.round(duration/1000));
-        const pc = t.categories.find(c=>POMO_CATS.includes(c));
-        if(pc){ d.c = d.c || {}; d.c[pc] = (d.c[pc]||0) + 1; }
-      }
-      save();
+      const t = recordFocus(Math.round(duration/1000), 1, hr);
       msg = t ? "完成一个番茄："+t.title+"（共 "+t.poms+" 个）" : "完成一个番茄，休息一下";
     } else msg = "休息结束，继续专注";
     const was = T.mode, auto = state.settings.auto && !silent;
@@ -3879,6 +4034,9 @@ function runFanqie(){
   })();
   const fmt = ms => { const s = Math.ceil(ms/1000); return pad(Math.floor(s/60))+":"+pad(s%60); };
   const fmtUp = ms => { const s = Math.floor(ms/1000), hh = Math.floor(s/3600); return hh ? hh+":"+pad(Math.floor(s%3600/60))+":"+pad(s%60) : pad(Math.floor(s/60))+":"+pad(s%60); };
+  function focusStatus(){
+    return canFinish() ? T.running ? "专注中" : "已暂停" : "已选中";
+  }
   function renderTimer(){
     requestNoteRefresh();
     document.body.dataset.mode = T.mode;
@@ -3889,7 +4047,11 @@ function runFanqie(){
     const shown = up ? fmtUp(ms) : fmt(ms), started = up ? ms>0 : T.remaining < total;
     $("#time").textContent = shown;
     $("#toggle").textContent = T.running ? "暂停" : (started ? "继续" : "开始");
-    $("#finish").hidden = !(up && started);
+    $("#finish").hidden = !canFinish();
+    const status = focusStatus();
+    $$("#main .row.active .cur").forEach(el=>{ if(el.textContent!==status) el.textContent=status; });
+    $("#finish").title = up ? "结束自由计时并折算番茄" : "保留本轮实际用时，不增加完整番茄数";
+    $("#skip").title = T.mode==="focus" && !up ? "跳到休息，放弃本轮用时" : "跳到下一段";
     $$(".modes button").forEach(b=>b.setAttribute("aria-selected", b.dataset.mode===T.mode));
     const t = state.tasks.find(x=>x.id===state.activeId && !x.completed);
     if(t && t.id===editId) renderTaskTime(t);
@@ -3916,7 +4078,7 @@ function runFanqie(){
     const d = state.daily[todayStr()] || {p:0, m:0, c:{}};
     const p = $("#stats"); p.textContent = "";
     const ps = pomSum([todayStr()]);
-    p.append("今天 ", h("strong",{text:ps.p}), " / "+(state.settings.goal||8)+" 个番茄 · ", h("strong",{text:d.m || ps.p*state.settings.focus}), " 分钟");
+    p.append("今天 ", h("strong",{text:ps.p}), " / "+(state.settings.goal||8)+" 个番茄 · ", h("strong",{text:focusDuration(daySeconds(todayStr()))}));
     const parts = POMO_CATS.map(k=>[k, (d.c||{})[k]||0]);
     if(d.p) p.append(h("br"), ...parts.map(([k,n],i)=>[i?"　":"", h("span",{class:"cat", style:"--c:"+catColor(k)}, k), " "+n]).flat());
     const n = state.settings.interval, k = state.cycle>0 && state.cycle%n===0 ? n : state.cycle%n;
@@ -3929,7 +4091,7 @@ function runFanqie(){
   $("#dial").addEventListener("click", toggle);
   $("#reset").addEventListener("click", reset);
   $("#skip").addEventListener("click", skip);
-  $("#finish").addEventListener("click", finishFree);
+  $("#finish").addEventListener("click", finishFocus);
   let pendingMode = null, pendingTimer;
   $$(".modes button").forEach(b=>b.addEventListener("click", ()=>{
     const m = b.dataset.mode; if(m===T.mode) return;
